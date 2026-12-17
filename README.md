@@ -40,4 +40,14 @@ ledgerlens/
         └── main.jsx
 ```
 
+## Workflow
+
+One branch per study day, named `day-NN-topic` (`day-01-javascript` … `day-15-architecture-review`). The app is cumulative, so each day builds on the previous one.
+
+1. Start the day: `git checkout day-NN-topic && git merge master` (brings in earlier days' work).
+2. Build the day's LedgerLens step and commit, e.g. `day-1: repo, money + http helpers`.
+3. Finish the day: `git checkout master && git merge day-NN-topic`.
+
+Buffer days (Dec 25, Jan 1, Jan 4) have no branch; commit catch-up work to the branch of the day you are catching up on.
+
 Part of a 15-day full-stack study plan (guide kept outside this repo, in `d:\LearnJS`).
