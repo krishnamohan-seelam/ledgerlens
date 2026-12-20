@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * Calls a function with retry logic, with exponential backoff.
  * @template T
@@ -19,4 +21,43 @@ export async function retry(fn, { attempts = 3, backoffMS = 300 } = {}) {
         }
     }
     throw lastError;
+}
+
+/**
+ * Fetches a URL and returns the parsed JSON body.
+ * The result is not validated, so treat it as untrusted.
+ * @param {string} url
+ * @returns {Promise<unknown>}
+ */
+export async function getJson(url) {
+    return retry(async () => {
+        const res = await fetch(url);
+        if (!res.ok) {
+            throw new Error(`GET ${url} failed: ${res.status} ${res.statusText}`);
+        }
+        return res.json();
+    });
+}
+
+/**
+ * Fetches JSON and validates it against a Zod schema.
+ * @template T
+ * @param {string} url
+ * @param {import("zod").ZodType<T>} schema
+ * @returns {Promise<T>}
+ */
+export async function getParsed(url, schema) {
+    const data = await getJson(url);
+    try {
+        return schema.parse(data);
+    }
+    catch (err) {
+        if (err instanceof z.ZodError) {
+            console.error(`Bad response from ${url}:`);
+            for (const issue of err.issues) {
+                console.error(`  ${issue.path.join(".") || "(root)"}: ${issue.message}`);
+            }
+        }
+        throw err;
+    }
 }
