@@ -15,12 +15,12 @@ class CamelModel(BaseModel):
 
 
 class Transaction(CamelModel):
-    id: int
+    id: str
     amount_minor: int
     currency: Currency
     status: Status
     booked_at: str
-    counter_party: str | None = None
+    counterparty: str | None = None
 
 
 class Account(CamelModel):
@@ -33,3 +33,6 @@ class Account(CamelModel):
 class Page(CamelModel, Generic[T]):
     items: list[T]
     next_cursor: str | None = None
+
+class NoteIn(CamelModel):
+    note:str
