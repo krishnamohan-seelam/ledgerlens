@@ -61,3 +61,23 @@ export async function getParsed(url, schema) {
         throw err;
     }
 }
+
+/**
+ * Sends a JSON request (POST/PATCH/...) and returns the parsed JSON body.
+ * No automatic retry: writes are not safe to repeat blindly.
+ * @param {string} url
+ * @param {"POST" | "PATCH" | "PUT" | "DELETE"} method
+ * @param {unknown} [body]
+ * @returns {Promise<unknown>}
+ */
+export async function sendJson(url, method, body) {
+    const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (!res.ok) {
+        throw new Error(`${method} ${url} failed: ${res.status} ${res.statusText}`)
+    }
+    return res.json();
+}

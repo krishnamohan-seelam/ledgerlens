@@ -1,27 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Classes } from "@blueprintjs/core";
-import { SAMPLE_TXNS } from "../../sample.js";
+import { getParsed } from "../../shared/lib/http.js";
+import { PageSchema, TransactionSchema } from "../../shared/api/schema.js";
 import AppNavBar from "./AppNavBar.jsx";
 import FilterBar from "./FilterBar.jsx";
 import TransactionTable from "./TransactionTable.jsx";
 import TotalsCard from "./TotalsCard.jsx";
 import TxnDetails from "./TxnDetails.jsx";
+import { useDebouncedValue } from "../../shared/hooks/usedebouncedValue.js";
+import { API_BASE } from "../../shared/api/config.js";
+import { sendJson } from "../../shared/lib/http.js";
 
+const TXNS_URL = "http://localhost:8000/api/v1/transactions";
 /**
  * Owns all shared UI state and derives the visible rows once per render.
  * Children receive props and callbacks only.
  */
+
+
 export default function Layout() {
+
   const [query, setQuery] = useState("");
   // Lives here because FilterBar sets it and the rows derivation below reads it:
   // Layout is their closest common parent.
   const [statusFilter, setStatusFilter] = useState("all");
   const [dark, setDark] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(/** @type {string | null} */(null));
+  const [txns, setTxns] = useState(
+    /** @type {import("../../shared/api/schema.js").Transaction[]} */([]),
+  );
 
+  useEffect(() => {
+    let cancelled = false;
+    getParsed(TXNS_URL, PageSchema(TransactionSchema))
+      .then((page) => {
+        if (!cancelled) setTxns(page.items);
+      })
+      .catch((err) => console.error("Failed to load transactions", err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const debouncedQuery = useDebouncedValue(query.trim(), 500)
   // Derived during render: not stored in state, no effect.
-  const needle = query.trim().toLowerCase();
-  const rows = SAMPLE_TXNS.filter(
+  const needle = debouncedQuery.trim().toLowerCase();
+  const rows = txns.filter(
     (t) =>
       (statusFilter === "all" || t.status === statusFilter) &&
       (t.counterparty ?? "").toLowerCase().includes(needle),
@@ -29,7 +52,20 @@ export default function Layout() {
 
   // Store only the id; derive the object so it can never go stale.
   // Search the full list so a filter can't make the drawer vanish.
-  const selectedTxn = SAMPLE_TXNS.find((t) => t.id === selectedId);
+  const selectedTxn = txns.find((t) => t.id === selectedId);
+
+  /** Throws on failure so the caller (ReconcileButton) can show the rollback toast. */
+  /** @param {string} id */
+  async function reconcile(id) {
+    await sendJson(`${API_BASE}/api/v1/transactions/${id}/reconcile`, "POST");
+    setTxns((prev) => prev.map((t) => (t.id === id ? { ...t, status: "reconciled" } : t)));
+  }
+
+  /** Called by NoteForm after the PATCH succeeds. */
+  /** @param {string} id @param {string} note */
+  function handleNoteSaved(id, note) {
+    setTxns((prev) => prev.map((t) => (t.id === id ? { ...t, note } : t)));
+  }
 
   return (
     <div className={dark ? `app ${Classes.DARK}` : "app"}>
@@ -50,6 +86,8 @@ export default function Layout() {
           txn={selectedTxn}
           dark={dark}
           onClose={() => setSelectedId(null)}
+          onReconcile={reconcile}
+          onNoteSaved={handleNoteSaved}
         />
       )}
     </div>
