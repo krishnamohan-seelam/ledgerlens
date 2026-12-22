@@ -1,0 +1,36 @@
+
+NOTES:dict[str,str] ={}
+
+# Amounts are in minor units (paise/cents): 125000 => 1,250.00
+SAMPLE_TXNS = [
+    {"id": "txn-001", "counterparty": "Acme Supplies", "amount_minor": 125000, "currency": "INR", "status": "reconciled", "booked_at": "2026-03-14"},
+    {"id": "txn-002", "counterparty": "Acme Logistics", "amount_minor": 487550, "currency": "INR", "status": "pending", "booked_at": "2026-01-22"},
+    {"id": "txn-003", "counterparty": "Bharat Telecom", "amount_minor": 99900, "currency": "INR", "status": "reconciled", "booked_at": "2026-05-02"},
+    {"id": "txn-004", "counterparty": "Cloudwave Hosting", "amount_minor": 1249900, "currency": "USD", "status": "reconciled", "booked_at": "2026-02-08"},
+    {"id": "txn-005", "counterparty": "Delhi Metro Card", "amount_minor": 50000, "currency": "INR", "status": "void", "booked_at": "2026-04-17"},
+    {"id": "txn-006", "counterparty": "Evergreen Stationers", "amount_minor": 32575, "currency": "INR", "status": "pending", "booked_at": "2026-06-05"},
+    {"id": "txn-007", "counterparty": "Fresh Basket Grocers", "amount_minor": 214030, "currency": "INR", "status": "reconciled", "booked_at": "2026-03-01"},
+    {"id": "txn-008", "counterparty": "Globex Consulting", "amount_minor": 7500000, "currency": "USD", "status": "pending", "booked_at": "2026-05-28"},
+    {"id": "txn-009", "counterparty": "Hindustan Power", "amount_minor": 845600, "currency": "INR", "status": "reconciled", "booked_at": "2026-02-19"},
+    {"id": "txn-010", "counterparty": "Indigo Airlines", "amount_minor": 1875000, "currency": "INR", "status": "reconciled", "booked_at": "2026-04-03"},
+    {"id": "txn-011", "counterparty": "Acme Supplies", "amount_minor": -125000, "currency": "INR", "status": "reconciled", "booked_at": "2026-03-21"},
+    {"id": "txn-012", "counterparty": "Jupiter Cafe", "amount_minor": 18500, "currency": "INR", "status": "void", "booked_at": "2026-01-09"},
+    {"id": "txn-013", "counterparty": "Kaveri Textiles", "amount_minor": 2650000, "currency": "INR", "status": "pending", "booked_at": "2026-06-14"},
+    {"id": "txn-014", "counterparty": "Lumen Software", "amount_minor": 399900, "currency": "EUR", "status": "reconciled", "booked_at": "2026-05-11"},
+    {"id": "txn-015", "counterparty": "Mumbai Courier Co", "amount_minor": 45000, "currency": "INR", "status": "reconciled", "booked_at": "2026-02-27"},
+    {"id": "txn-016", "counterparty": "Northwind Traders", "amount_minor": 1520000, "currency": "USD", "status": "reconciled", "booked_at": "2026-04-25"},
+    {"id": "txn-017", "counterparty": "Orbit Cloud Hosting", "amount_minor": -89900, "currency": "USD", "status": "pending", "booked_at": "2026-03-30"},
+    {"id": "txn-018", "counterparty": "Pune Print House", "amount_minor": 76250, "currency": "INR", "status": "reconciled", "booked_at": "2026-01-15"},
+    {"id": "txn-019", "counterparty": "Quickfix Repairs", "amount_minor": 150000, "currency": "INR", "status": "void", "booked_at": "2026-05-19"},
+    {"id": "txn-020", "counterparty": "Reliance Fuel Station", "amount_minor": 380000, "currency": "INR", "status": "pending", "booked_at": "2026-06-02"},
+    {"id": "txn-021", "counterparty": "Sunrise Pharmacy", "amount_minor": 64500, "currency": "INR", "status": "reconciled", "booked_at": "2026-02-03"},
+    {"id": "txn-022", "counterparty": "Tata Insurance", "amount_minor": 12000000, "currency": "INR", "status": "reconciled", "booked_at": "2026-01-30"},
+    {"id": "txn-023", "counterparty": "Urban Furnishings", "amount_minor": 935000, "currency": "INR", "status": "pending", "booked_at": "2026-04-09"},
+    {"id": "txn-024", "counterparty": "Globex Consulting", "amount_minor": -250000, "currency": "USD", "status": "reconciled", "booked_at": "2026-06-20"},
+    {"id": "txn-025", "counterparty": "Vista Print Studio", "amount_minor": 2999, "currency": "EUR", "status": "pending", "booked_at": "2026-03-08"},
+    {"id": "txn-026", "counterparty": "Wipro Training Services", "amount_minor": 560000, "currency": "INR", "status": "reconciled", "booked_at": "2026-05-23"},
+    {"id": "txn-027", "counterparty": "Xpress Cabs", "amount_minor": 27800, "currency": "INR", "status": "void", "booked_at": "2026-02-14"},
+    {"id": "txn-028", "counterparty": "Yatra Travel", "amount_minor": 1425000, "currency": "INR", "status": "pending", "booked_at": "2026-06-09"},
+    {"id": "txn-029", "counterparty": "Zenith Bank Charges", "amount_minor": -15000, "currency": "INR", "status": "reconciled", "booked_at": "2026-04-30"},
+    {"id": "txn-030", "counterparty": "Evergreen Stationers", "amount_minor": 41050, "currency": "INR", "status": "void", "booked_at": "2026-01-04"},
+]

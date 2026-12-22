@@ -5,7 +5,7 @@ import { STATUS_INTENT } from "../../shared/lib/status.js";
 /**
  * One table row for a single transaction.
  * @param {{
- *   t: { id: string, bookedAt: string, counterparty: string, amountMinor: number, currency: string, status: string },
+ *   t: import("../../shared/api/schema.js").Transaction,
  *   selected: boolean,
  *   onSelect: (id: string) => void
  * }} props

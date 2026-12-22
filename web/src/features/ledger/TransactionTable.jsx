@@ -4,7 +4,7 @@ import TxnRow from "./TxnRow.jsx";
 /**
  * Table of transactions, or an empty state when nothing matches.
  * @param {{
- *   rows: Array<{ id: string }>,
+ *   rows: import("../../shared/api/schema.js").Transaction[],
  *   selectedId: string | null,
  *   onSelect: (id: string) => void
  * }} props

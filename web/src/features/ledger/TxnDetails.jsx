@@ -1,20 +1,20 @@
-import { useState } from "react";
-import { Classes, Drawer, Tag, TextArea } from "@blueprintjs/core";
+import { Classes, Drawer } from "@blueprintjs/core";
 import { formatMinor } from "../../shared/lib/money.js";
-import { STATUS_INTENT } from "../../shared/lib/status.js";
-
+import ReconcileButton from "./ReconcileButton.jsx"
+import NoteForm from "./NoteForm.jsx";
 /**
  * Drawer with the details of one transaction. Layout renders it with
  * key={selectedId}, so switching transactions remounts it and resets draftNote.
  * @param {{
- *   txn: { id: string, counterparty: string, amountMinor: number, currency: string, status: string, bookedAt: string },
+ *   txn: import("../../shared/api/schema.js").Transaction,
  *   dark: boolean,
- *   onClose: () => void
+ *   onClose: () => void,
+ *   onReconcile: (id: string) => Promise<void>,
+ *   onNoteSaved: (id: string, note: string) => void
  * }} props
  */
-export default function TxnDetails({ txn, dark, onClose }) {
+export default function TxnDetails({ txn, dark, onClose, onReconcile, onNoteSaved }) {
   // Local on purpose: Layout never needs to know about the draft.
-  const [draftNote, setDraftNote] = useState("");
 
   return (
     <Drawer
@@ -36,9 +36,7 @@ export default function TxnDetails({ txn, dark, onClose }) {
           </p>
           <p>
             <strong>Status:</strong>{" "}
-            <Tag minimal intent={STATUS_INTENT[txn.status]}>
-              {txn.status}
-            </Tag>
+            <ReconcileButton txn={txn} reconcile={onReconcile} />
           </p>
           <p>
             <strong>Booked:</strong> {txn.bookedAt}
@@ -46,12 +44,7 @@ export default function TxnDetails({ txn, dark, onClose }) {
           <p>
             <strong>Id:</strong> {txn.id}
           </p>
-          <TextArea
-            fill
-            placeholder="Draft note…"
-            value={draftNote}
-            onChange={(e) => setDraftNote(e.target.value)}
-          />
+          <NoteForm txn={txn} onSaved={onNoteSaved} />
         </div>
       </div>
     </Drawer>
