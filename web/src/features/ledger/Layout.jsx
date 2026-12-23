@@ -7,6 +7,9 @@ import FilterBar from "./FilterBar.jsx";
 import TransactionTable from "./TransactionTable.jsx";
 import TotalsCard from "./TotalsCard.jsx";
 import TxnDetails from "./TxnDetails.jsx";
+import TransactionControls from "../transactions/TransactionControls.jsx";
+import { useSelector } from "react-redux";
+import { selectDateFrom, selectDateTo, selectStatusFilter } from "../transactions/uiSlice.js";
 import { useDebouncedValue } from "../../shared/hooks/usedebouncedValue.js";
 import { API_BASE } from "../../shared/api/config.js";
 import { sendJson } from "../../shared/lib/http.js";
@@ -20,10 +23,14 @@ const TXNS_URL = "http://localhost:8000/api/v1/transactions";
 
 export default function Layout() {
 
+  // `query` stays local on purpose: it changes on every keystroke, only FilterBar and this
+  // derivation use it, and it is throwaway (not worth persisting or replaying in DevTools).
+  // Putting it in Redux would push each keypress through the global store.
   const [query, setQuery] = useState("");
-  // Lives here because FilterBar sets it and the rows derivation below reads it:
-  // Layout is their closest common parent.
-  const [statusFilter, setStatusFilter] = useState("all");
+  // Shared, persisted view state lives in the Redux uiSlice.
+  const statusFilter = useSelector(selectStatusFilter);
+  const dateFrom = useSelector(selectDateFrom);
+  const dateTo = useSelector(selectDateTo);
   const [dark, setDark] = useState(false);
   const [selectedId, setSelectedId] = useState(/** @type {string | null} */(null));
   const [txns, setTxns] = useState(
@@ -47,6 +54,8 @@ export default function Layout() {
   const rows = txns.filter(
     (t) =>
       (statusFilter === "all" || t.status === statusFilter) &&
+      (!dateFrom || t.bookedAt >= dateFrom) && // ISO dates compare correctly as strings
+      (!dateTo || t.bookedAt <= dateTo) &&
       (t.counterparty ?? "").toLowerCase().includes(needle),
   );
 
@@ -71,11 +80,10 @@ export default function Layout() {
     <div className={dark ? `app ${Classes.DARK}` : "app"}>
       <AppNavBar dark={dark} onToggleDark={() => setDark((d) => !d)} />
       <main className="app-main">
+        <TransactionControls />
         <FilterBar
           query={query}
           onQueryChange={setQuery}
-          status={statusFilter}
-          onStatusChange={setStatusFilter}
         />
         <TransactionTable rows={rows} selectedId={selectedId} onSelect={setSelectedId} />
         <TotalsCard rows={rows} />

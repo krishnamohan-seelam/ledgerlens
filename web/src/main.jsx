@@ -7,14 +7,18 @@ import 'normalize.css'
 import '@blueprintjs/core/lib/css/blueprint.css'
 import '@blueprintjs/icons/lib/css/blueprint-icons.css'
 import { BlueprintProvider } from '@blueprintjs/core'
+import { Provider } from 'react-redux'
 import App from './App.jsx'
+import { store } from './app/store'
 
 const root = document.getElementById('root')
 if (!root) throw new Error("Failed to find the root element")
 createRoot(root).render(
   <StrictMode>
     <BlueprintProvider>
-      <App />
+      <Provider store={store}>
+        <App />
+      </Provider>
     </BlueprintProvider>
   </StrictMode>,
 )

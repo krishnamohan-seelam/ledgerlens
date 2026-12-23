@@ -1,4 +1,6 @@
 import { HTMLSelect, InputGroup } from "@blueprintjs/core";
+import { useDispatch, useSelector } from "react-redux";
+import { selectStatusFilter, statusFilterChanged } from "../transactions/uiSlice.js";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All" },
@@ -8,15 +10,12 @@ const STATUS_OPTIONS = [
 ];
 
 /**
- * Controlled search box and status filter; both values live in the parent.
- * @param {{
- *   query: string,
- *   onQueryChange: (value: string) => void,
- *   status: string,
- *   onStatusChange: (value: string) => void
- * }} props
+ * Search box (local state in the parent) and status filter (Redux).
+ * @param {{ query: string, onQueryChange: (value: string) => void }} props
  */
-export default function FilterBar({ query, onQueryChange, status, onStatusChange }) {
+export default function FilterBar({ query, onQueryChange }) {
+  const dispatch = useDispatch();
+  const status = useSelector(selectStatusFilter);
   return (
     <div style={{ display: "flex", gap: 12 }}>
       <InputGroup
@@ -29,7 +28,7 @@ export default function FilterBar({ query, onQueryChange, status, onStatusChange
       <HTMLSelect
         options={STATUS_OPTIONS}
         value={status}
-        onChange={(e) => onStatusChange(e.currentTarget.value)}
+        onChange={(e) => dispatch(statusFilterChanged(e.currentTarget.value))}
       />
     </div>
   );
