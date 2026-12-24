@@ -1,6 +1,4 @@
 
-NOTES:dict[str,str] ={}
-
 # Amounts are in minor units (paise/cents): 125000 => 1,250.00
 SAMPLE_TXNS = [
     {"id": "txn-001", "counterparty": "Acme Supplies", "amount_minor": 125000, "currency": "INR", "status": "reconciled", "booked_at": "2026-03-14"},

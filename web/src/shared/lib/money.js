@@ -26,3 +26,16 @@ export function sumMinor(rows) {
     return rows.reduce((total, row) => total + row.amountMinor, 0);
 }
 
+/**
+ * Converts a decimal string such as "1250.5" or "-3.07" to minor units, without floating point.
+ * `Math.round(Number(s) * 100)` is wrong for some inputs (1.005 * 100 = 100.49999...).
+ * Expects what the form's Zod regex allows: optional "-", digits, at most two decimals.
+ * @param {string} amount
+ * @returns {number}
+ */
+export function toMinor(amount) {
+    const negative = amount.startsWith("-");
+    const [whole = "0", frac = ""] = amount.replace("-", "").split(".");
+    const minor = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+    return negative ? -minor : minor;
+}
