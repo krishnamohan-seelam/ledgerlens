@@ -1,22 +1,23 @@
 import { useActionState } from "react";
 import { Button, Callout, FormGroup, TextArea } from "@blueprintjs/core";
-import { API_BASE } from "../../shared/api/config.js";
-import { sendJson } from "../../shared/lib/http.js";
+import { describeError } from "../../shared/api/error.js";
+import { useSaveNoteMutation } from "../transactions/api.js";
 
 /**
- * @param {{ txn: { id: string, note?: string }, onSaved: (id: string, note: string) => void }} props
+ * @param {{ txn: { id: string, note?: string | null } }} props
  */
-export default function NoteForm({ txn, onSaved }) {
+export default function NoteForm({ txn }) {
+    const [saveNote] = useSaveNoteMutation();
     const [state, formAction, isPending] = useActionState(
         async (_prev, formData) => {
             const note = String(formData.get("note") ?? "");
             try {
-                await sendJson(`${API_BASE}/api/v1/transactions/${txn.id}`, "PATCH", { note });
-                onSaved(txn.id, note);
+                // The mutation invalidates this transaction's tag, so the list refetches by itself.
+                await saveNote({ id: txn.id, note }).unwrap();
                 return { ok: true, error: null, note };
             } catch (e) {
                 // Return the typed text too: React resets uncontrolled fields after an action.
-                return { ok: false, error: e instanceof Error ? e.message : "Save failed", note };
+                return { ok: false, error: describeError(e), note };
             }
         },
         { ok: null, error: null, note: undefined },

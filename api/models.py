@@ -1,6 +1,7 @@
-from typing import Generic, Literal, TypeVar
+from datetime import date
+from typing import Generic, Literal, TypeVar, Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
 
 T = TypeVar("T")
@@ -21,6 +22,14 @@ class Transaction(CamelModel):
     status: Status
     booked_at: str
     counterparty: str | None = None
+    note: str | None = None
+
+class TransactionIn(CamelModel):
+    # Same rule as the form: 2+ characters after trimming. FastAPI answers 422 when it fails.
+    counterparty: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2)]
+    amount_minor: int
+    currency: Currency
+    booked_at: date
 
 
 class Account(CamelModel):

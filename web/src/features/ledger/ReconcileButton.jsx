@@ -1,36 +1,35 @@
-import { useOptimistic, useTransition } from "react";
 import { Button, Tag } from "@blueprintjs/core";
+import { useSelector } from "react-redux";
 import { notify } from "../../shared/ui/toaster.js";
 import { STATUS_INTENT } from "../../shared/lib/status.js";
+import { useReconcileTxnMutation, txnListArgs } from "../transactions/api.js";
+import { selectStatusFilter } from "../transactions/uiSlice.js";
 
 /**
- * Shows the status; pending transactions get a Reconcile button that updates optimistically.
- * @param {{
- *   txn: { id: string, status: string },
- *   reconcile: (id: string) => Promise<void>
- * }} props
+ * Shows the status; pending transactions get a Reconcile button.
+ * The optimistic update lives in the RTK Query cache (see reconcileTxn in api.js),
+ * so the table row and the drawer flip together, and roll back together.
+ * @param {{ txn: { id: string, status: string } }} props
  */
-export default function ReconcileButton({ txn, reconcile }) {
-    // First arg = real value; React throws the optimistic one away when the transition ends.
-    const [status, setOptimisticStatus] = useOptimistic(txn.status, (_current, next) => next);
-    const [isPending, startTransition] = useTransition();
+export default function ReconcileButton({ txn }) {
+    const statusFilter = useSelector(selectStatusFilter);
+    const [reconcileTxn, { isLoading }] = useReconcileTxnMutation();
 
-    const click = () =>
-        startTransition(async () => {
-            setOptimisticStatus("reconciled");           // instant UI
-            try {
-                await reconcile(txn.id);                   // real work (800 ms, may throw)
-            } catch {
-                notify({ intent: "danger", message: "Could not reconcile. Reverted." });
-            }
-        });
+    async function click() {
+        try {
+            // unwrap() turns a failed mutation into a thrown error
+            await reconcileTxn({ id: txn.id, listArgs: txnListArgs(statusFilter) }).unwrap();
+        } catch {
+            notify({ intent: "danger", message: "Could not reconcile. Reverted." });
+        }
+    }
 
-    if (status !== "pending") {
+    if (txn.status !== "pending") {
         return (
-            <Tag minimal intent={STATUS_INTENT[status]}>
-                {status}
+            <Tag minimal intent={STATUS_INTENT[txn.status]}>
+                {txn.status}
             </Tag>
         );
     }
-    return <Button intent="primary" loading={isPending} onClick={click} text="Reconcile" />;
-}
+    return <Button intent="primary" loading={isLoading} onClick={click} text="Reconcile" />;
+}   

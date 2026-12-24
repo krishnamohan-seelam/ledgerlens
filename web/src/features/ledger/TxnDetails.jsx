@@ -13,7 +13,7 @@ import NoteForm from "./NoteForm.jsx";
  *   onNoteSaved: (id: string, note: string) => void
  * }} props
  */
-export default function TxnDetails({ txn, dark, onClose, onReconcile, onNoteSaved }) {
+export default function TxnDetails({ txn, dark, onClose }) {
   // Local on purpose: Layout never needs to know about the draft.
 
   return (
@@ -36,7 +36,7 @@ export default function TxnDetails({ txn, dark, onClose, onReconcile, onNoteSave
           </p>
           <p>
             <strong>Status:</strong>{" "}
-            <ReconcileButton txn={txn} reconcile={onReconcile} />
+            <ReconcileButton txn={txn} />
           </p>
           <p>
             <strong>Booked:</strong> {txn.bookedAt}
@@ -44,7 +44,7 @@ export default function TxnDetails({ txn, dark, onClose, onReconcile, onNoteSave
           <p>
             <strong>Id:</strong> {txn.id}
           </p>
-          <NoteForm txn={txn} onSaved={onNoteSaved} />
+          <NoteForm txn={txn} />
         </div>
       </div>
     </Drawer>

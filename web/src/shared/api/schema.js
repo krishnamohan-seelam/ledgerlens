@@ -7,7 +7,7 @@ export const TransactionSchema = z.object(
         status: z.enum(["pending", "reconciled", "void"]),
         bookedAt: z.string(),
         counterparty: z.string().nullish(),
-
+        note: z.string().nullish(),
     }
 );
 
