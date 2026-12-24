@@ -15,10 +15,10 @@ const root = document.getElementById('root')
 if (!root) throw new Error("Failed to find the root element")
 createRoot(root).render(
   <StrictMode>
-    <BlueprintProvider>
-      <Provider store={store}>
+    <Provider store={store}>
+      <BlueprintProvider>
         <App />
-      </Provider>
-    </BlueprintProvider>
+      </BlueprintProvider>
+    </Provider>
   </StrictMode>,
 )
