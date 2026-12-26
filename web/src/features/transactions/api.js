@@ -7,16 +7,23 @@ const TxnPage = PageSchema(TransactionSchema);
  * The one place that decides what a list request looks like.
  * @param {string} status "all" | "pending" | "reconciled" | "void"
  */
-export const txnListArgs = (status) => ({ status });
+/** Rows per page. Small on purpose, so the cursor (and the URL that holds it) has something to do. */
+export const PAGE_SIZE = 10;
+/**
+ * The one place that decides what a list request looks like. The list query and the optimistic
+ * update in reconcileTxn must use the SAME args, or the patch lands in a cache entry nobody reads.
+ * @param {{ status: string, cursor?: string }} filters  what useTxnFilters() returns
+ */
+export const txnListArgs = ({ status, cursor }) => ({ status, cursor, limit: PAGE_SIZE });
 
 export const txnsApi = baseApi.injectEndpoints({
     endpoints: (b) => ({
         getTxns: b.query({
-            /** @param {{ status?: string, cursor?: string }} args */
-            query: ({ status = "all", cursor }) => ({
+            /** @param {{ status?: string, cursor?: string, limit?: number }} args */
+            query: ({ status = "all", cursor, limit }) => ({
                 url: "/transactions",
                 // undefined params are dropped, so "all" sends no ?status= at all
-                params: { status: status === "all" ? undefined : status, cursor },
+                params: { status: status === "all" ? undefined : status, cursor, limit },
             }),
             // Validate at the edge, like getParsed did. A bad shape becomes an error state, not a crash.
             transformResponse: (/** @type {unknown} */ raw) => TxnPage.parse(raw),
@@ -27,7 +34,7 @@ export const txnsApi = baseApi.injectEndpoints({
         }),
 
         reconcileTxn: b.mutation({
-            /** @param {{ id: string, listArgs: { status: string } }} arg */
+            /**  @param {{ id: string, listArgs: ReturnType<typeof txnListArgs> }} arg */
             query: ({ id }) => ({ url: `/transactions/${id}/reconcile`, method: "POST" }),
             invalidatesTags: (_r, _e, { id }) => [{ type: "Txn", id }],
             async onQueryStarted({ id, listArgs }, { dispatch, queryFulfilled }) {

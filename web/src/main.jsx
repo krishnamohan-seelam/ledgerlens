@@ -8,8 +8,9 @@ import '@blueprintjs/core/lib/css/blueprint.css'
 import '@blueprintjs/icons/lib/css/blueprint-icons.css'
 import { BlueprintProvider } from '@blueprintjs/core'
 import { Provider } from 'react-redux'
-import App from './App.jsx'
-import { store } from './app/store'
+import { RouterProvider } from 'react-router/dom'
+import { store } from './app/store.js'
+import { router } from './app/router.jsx'
 
 const root = document.getElementById('root')
 if (!root) throw new Error("Failed to find the root element")
@@ -17,7 +18,7 @@ createRoot(root).render(
   <StrictMode>
     <Provider store={store}>
       <BlueprintProvider>
-        <App />
+        <RouterProvider router={router} />
       </BlueprintProvider>
     </Provider>
   </StrictMode>,
