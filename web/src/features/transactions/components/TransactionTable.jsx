@@ -1,12 +1,12 @@
 import { Checkbox, HTMLTable, NonIdealState } from "@blueprintjs/core";
 import { useDispatch, useSelector } from "react-redux";
 import TxnRow from "./TxnRow.jsx";
-import { rowToggled, rowsSelected, selectionCleared, selectDensity, selectSelectedIdSet } from "../transactions/uiSlice.js";
+import { rowToggled, rowsSelected, selectionCleared, selectDensity, selectSelectedIdSet } from "../uiSlice.js";
 
 /**
  * Table of transactions, or an empty state when nothing matches.
  * @param {{
- *   rows: import("../../shared/api/schema.js").Transaction[],
+ *   rows: import("@/shared/api/schema.js").Transaction[],
  *   selectedId: string | null,
  *   onSelect: (id: string) => void
  * }} props

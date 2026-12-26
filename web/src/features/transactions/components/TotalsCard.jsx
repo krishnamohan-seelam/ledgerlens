@@ -1,8 +1,9 @@
 import { Card } from "@blueprintjs/core";
-import { formatMinor, sumMinor } from "../../shared/lib/money.js";
+import { sumMinor } from "@/shared/lib/money.js";
+import { Money } from "@/shared/ui";
 
 /**
- * Totals per currency (amounts in different currencies are never added together).
+ * Totals per currency for the rows on this page (amounts in different currencies are never added together).
  * Derived during render, never stored in state.
  * @param {{ rows: Array<{ amountMinor: number, currency: string }> }} props
  */
@@ -11,12 +12,12 @@ export default function TotalsCard({ rows }) {
 
   return (
     <Card>
-      <div>{rows.length} rows</div>
+      <div>{rows.length} rows on this page</div>
       {currencies.map((currency) => (
         <div key={currency}>
           {currency}:{" "}
           <strong>
-            {formatMinor(sumMinor(rows.filter((r) => r.currency === currency)), currency)}
+            <Money minor={sumMinor(rows.filter((r) => r.currency === currency))} currency={currency} />
           </strong>
         </div>
       ))}

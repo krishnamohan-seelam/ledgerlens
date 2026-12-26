@@ -3,7 +3,7 @@ import { Button, ButtonGroup, FormGroup, InputGroup, Section, SectionCard } from
 import {
     dateRangeChanged, densityToggled, selectionCleared,
     selectDateFrom, selectDateTo, selectDensity, selectSelectedCount,
-} from './uiSlice'
+} from "../uiSlice.js";
 
 export default function TransactionControls() {
     const dispatch = useDispatch()

@@ -1,11 +1,10 @@
-import { Checkbox, Tag } from "@blueprintjs/core";
-import { formatMinor } from "../../shared/lib/money.js";
-import { STATUS_INTENT } from "../../shared/lib/status.js";
+import { Checkbox } from "@blueprintjs/core";
+import { Money, StatusTag } from "@/shared/ui";
 
 /**
  * One table row for a single transaction.
  * @param {{
- *   t: import("../../shared/api/schema.js").Transaction,
+ *   t: import("@/shared/api/schema.js").Transaction,
  *   selected: boolean,
  *   checked: boolean,
  *   onToggle: () => void,
@@ -26,11 +25,11 @@ export default function TxnRow({ t, selected, checked, onToggle, onSelect }) {
       <td>{t.bookedAt}</td>
       <td>{t.counterparty}</td>
       <td>
-        <Tag minimal intent={STATUS_INTENT[t.status]}>
-          {t.status}
-        </Tag>
+        <StatusTag status={t.status} />
       </td>
-      <td style={{ textAlign: "right" }}>{formatMinor(t.amountMinor, t.currency)}</td>
+      <td style={{ textAlign: "right" }}>
+        <Money minor={t.amountMinor} currency={t.currency} />
+      </td>
     </tr>
   );
 }

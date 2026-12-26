@@ -1,7 +1,12 @@
 import { useActionState } from "react";
 import { Button, Callout, FormGroup, TextArea } from "@blueprintjs/core";
-import { describeError } from "../../shared/api/error.js";
-import { useSaveNoteMutation } from "../transactions/api.js";
+import { describeError } from "@/shared/api/error.js";
+import { useSaveNoteMutation } from "../api.js";
+
+/** @typedef {{ ok: boolean | null, error: string | null, note: string | undefined }} NoteFormState */
+
+/** @type {NoteFormState} */
+const INITIAL = { ok: null, error: null, note: undefined };
 
 /**
  * @param {{ txn: { id: string, note?: string | null } }} props
@@ -9,6 +14,11 @@ import { useSaveNoteMutation } from "../transactions/api.js";
 export default function NoteForm({ txn }) {
     const [saveNote] = useSaveNoteMutation();
     const [state, formAction, isPending] = useActionState(
+        /**
+         * @param {NoteFormState} _prev
+         * @param {FormData} formData
+         * @returns {Promise<NoteFormState>}
+         */
         async (_prev, formData) => {
             const note = String(formData.get("note") ?? "");
             try {
@@ -20,7 +30,7 @@ export default function NoteForm({ txn }) {
                 return { ok: false, error: describeError(e), note };
             }
         },
-        { ok: null, error: null, note: undefined },
+        INITIAL,
     );
 
     return (

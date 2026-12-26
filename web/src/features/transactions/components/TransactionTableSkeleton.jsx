@@ -1,6 +1,6 @@
 import { Classes, HTMLTable } from "@blueprintjs/core";
 import { useSelector } from "react-redux";
-import { selectDensity } from "../transactions/uiSlice.js";
+import { selectDensity } from "../uiSlice.js";
 
 const COLUMNS = ["Date", "Counterparty", "Status", "Amount"];
 

@@ -1,16 +1,17 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { baseApi } from '../shared/api/baseApi'
-import { txnUiReducer, defaultTxnUi } from '../features/transactions/uiSlice'
-import { listener, loadPrefs } from './listener'
+import { baseApi } from '@/shared/api/baseApi.js'
+import { txnUiReducer, defaultTxnUi, txnPrefsListener, loadTxnPrefs } from '@/features/transactions/index.js'
+import { themeReducer } from './themeSlice.js'
 
 export const store = configureStore({
     reducer: {
         [baseApi.reducerPath]: baseApi.reducer, // key `api`: the RTK Query cache
         txnUi: txnUiReducer, // key `txnUi` becomes state.txnUi
+        theme: themeReducer,
     },
     preloadedState: {
-        txnUi: { ...defaultTxnUi, ...loadPrefs() },
+        txnUi: { ...defaultTxnUi, ...loadTxnPrefs() },
     },
     middleware: getDefault =>
-        getDefault().prepend(listener.middleware).concat(baseApi.middleware),
+        getDefault().prepend(txnPrefsListener.middleware).concat(baseApi.middleware),
 })

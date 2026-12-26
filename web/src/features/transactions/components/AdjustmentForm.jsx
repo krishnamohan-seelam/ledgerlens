@@ -2,9 +2,9 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button, FormGroup, HTMLSelect, InputGroup } from "@blueprintjs/core";
-import { useCreateTxnMutation } from "./api.js";
-import { notify } from "../../shared/ui/toaster.js";
-import { toMinor } from "../../shared/lib/money.js";
+import { useCreateTxnMutation } from "../api.js";
+import { notify } from "@/shared/ui/toaster.js";
+import { toMinor } from "@/shared/lib/money.js";
 
 // The amount stays a STRING until submit: no floats anywhere near money.
 const schema = z.object({
