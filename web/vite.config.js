@@ -19,4 +19,10 @@ export default defineConfig({
     // Maps minified code back to src/ in DevTools and error trackers. They are public: never put secrets in src.
     sourcemap: true,
   },
+  test: {
+    environment: "jsdom",                  // give tests a pretend browser
+    setupFiles: ["./src/test/setup.js"],   // runs before each test file
+    include: ["src/**/*.test.{js,jsx}"],   // keeps Vitest away from Playwright's e2e/ files
+    css: false,                            // styles are not needed
+  },
 })
