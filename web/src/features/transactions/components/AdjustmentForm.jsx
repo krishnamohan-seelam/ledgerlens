@@ -5,6 +5,7 @@ import { Button, FormGroup, HTMLSelect, InputGroup } from "@blueprintjs/core";
 import { useCreateTxnMutation } from "../api.js";
 import { notify } from "@/shared/ui/toaster.js";
 import { toMinor } from "@/shared/lib/money.js";
+import { useState } from "react";
 
 // The amount stays a STRING until submit: no floats anywhere near money.
 const schema = z.object({
@@ -54,18 +55,26 @@ export default function AdjustmentForm({ onDone }) {
         defaultValues,
     });
 
+    const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+
+
     /** @param {z.infer<typeof schema>} values */
     const onSubmit = async (values) => {
         try {
             await createTxn({
-                counterparty: values.counterparty,
-                amountMinor: toMinor(values.amount),
-                currency: values.currency,
-                bookedAt: values.bookedAt,
+                idempotencyKey,
+                body: {
+                    counterparty: values.counterparty,
+                    amountMinor: toMinor(values.amount),
+                    currency: values.currency,
+                    bookedAt: values.bookedAt,
+                },
             }).unwrap();
+            setIdempotencyKey(crypto.randomUUID()); // the next save is a new adjustment
             notify({ intent: "success", message: "Adjustment saved" });
             onDone?.();
         } catch (e) {
+            // Keep the same key here, so a retry can't create a second transaction.
             if (!applyServerErrors(e, setError)) notify({ intent: "danger", message: "Save failed" });
         }
     };

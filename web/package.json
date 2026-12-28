@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p jsconfig.json --noEmit",
+    "api:types": "cd ../api && uv run python export_openapi.py && cd ../web && npx -y -p typescript@5 -p openapi-typescript@7 openapi-typescript ../api/openapi.json -o src/shared/api/openapi.d.ts",
+    "api:check": "npm run api:types && git diff --exit-code ../api/openapi.json src/shared/api/openapi.d.ts",
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
@@ -39,6 +41,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^31.3.0",
     "msw": "^3.0.13",

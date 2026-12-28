@@ -15,6 +15,7 @@ function renderPage(route = "/transactions") {
     });
 }
 
+/** @param {RegExp} name */
 const findRow = (name) => screen.findByRole("row", { name });
 
 test("lists the transactions returned by the API", async () => {

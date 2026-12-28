@@ -12,7 +12,10 @@ Status = Literal["pending", "reconciled", "void"]
 
 class CamelModel(BaseModel):
     # Python fields are snake_case, but the JSON uses camelCase like the Zod schemas.
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    model_config = ConfigDict(alias_generator=to_camel, 
+                              populate_by_name=True,
+                              json_schema_serialization_defaults_required=True,
+                              )
 
 
 class Transaction(CamelModel):
@@ -23,6 +26,7 @@ class Transaction(CamelModel):
     booked_at: str
     counterparty: str | None = None
     note: str | None = None
+    version: int = 1 
 
 class TransactionIn(CamelModel):
     # Same rule as the form: 2+ characters after trimming. FastAPI answers 422 when it fails.
