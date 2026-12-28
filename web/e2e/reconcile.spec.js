@@ -1,13 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 test("analyst reconciles a pending transaction", async ({ page }) => {
-    await page.goto("/transactions?status=pending");
+    // The data changes as you use the app and names repeat, so make a row only this run knows about.
+    const name = `E2E ${Date.now()}`;
+    const created = await page.request.post("/api/v1/transactions", {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        data: { counterparty: name, amountMinor: 100, currency: "INR", bookedAt: "2026-01-01" },
+    });
+    expect(created.status()).toBe(201);
 
-    // The real data changes as you use the app, so take whichever pending row is first.
-    // Ask for a row that says "pending": the loading skeleton also has table rows.
-    const firstRow = page.getByRole("row", { name: /pending/ }).first();
-    const name = await firstRow.locator("td").nth(2).innerText();
-    await firstRow.getByText(name).click();
+    // The list is newest first, so the new row is on page 1.
+    await page.goto("/transactions?status=pending");
+    await page.getByRole("row", { name }).getByText(name).click();
 
     // The API fails about 1 time in 5 on purpose, and the UI shows success before the server
     // answers. So check the server's response, and click again if it said no.

@@ -1,4 +1,11 @@
 import { z } from "zod";
+/**
+ * Compile-time drift check: `npm run typecheck` fails if the API's Transaction stops fitting Zod's.
+ * @typedef {import("./openapi").components["schemas"]["Transaction"]} ApiTransaction
+ */
+/** @template {true} T @typedef {T} Assert */
+/** @typedef {Assert<ApiTransaction extends Transaction ? true : false>} TransactionMatchesApi */
+
 export const TransactionSchema = z.object(
     {
         id: z.string(),
@@ -8,6 +15,7 @@ export const TransactionSchema = z.object(
         bookedAt: z.string(),
         counterparty: z.string().nullish(),
         note: z.string().nullish(),
+        version: z.number().int(),
     }
 );
 

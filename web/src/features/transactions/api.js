@@ -1,6 +1,6 @@
 import { baseApi } from "../../shared/api/baseApi.js";
 import { PageSchema, TransactionSchema } from "../../shared/api/schema.js";
-
+import { subscribeTxnEvents } from "../../shared/api/events.js";
 const TxnPage = PageSchema(TransactionSchema);
 
 /**
@@ -31,11 +31,40 @@ export const txnsApi = baseApi.injectEndpoints({
                 { type: /** @type {const} */ ("Txn"), id: "LIST" },
                 ...(res?.items ?? []).map((t) => ({ type: /** @type {const} */ ("Txn"), id: t.id })),
             ],
+            async onCacheEntryAdded(_args, { dispatch, updateCachedData, cacheDataLoaded, cacheEntryRemoved }) {
+                const refetchList = () => dispatch(baseApi.util.invalidateTags([{ type: "Txn", id: "LIST" }]));
+                let unsubscribe = () => {};
+                try {
+                    await cacheDataLoaded; // there is nothing to patch before the first GET
+                    unsubscribe = subscribeTxnEvents({
+                        onTxn(txn) {
+                            let found = false;
+                            updateCachedData((draft) => {
+                                const i = draft.items.findIndex((t) => t.id === txn.id);
+                                if (i === -1) return;
+                                draft.items[i] = txn;
+                                found = true;
+                            });
+                            // A row we don't hold: the server decides which page it belongs on.
+                            if (!found) refetchList();
+                        },
+                        onReconnect: refetchList,
+                    });
+                } catch {
+                    /* the entry was removed before the first load finished */
+                }
+                await cacheEntryRemoved; // by default 60 s after the last subscriber leaves
+                unsubscribe();
+            },
         }),
 
         reconcileTxn: b.mutation({
-            /**  @param {{ id: string, listArgs: ReturnType<typeof txnListArgs> }} arg */
-            query: ({ id }) => ({ url: `/transactions/${id}/reconcile`, method: "POST" }),
+            /**  @param {{ id: string, version: number, listArgs: ReturnType<typeof txnListArgs> }} arg */
+            query: ({ id, version }) => ({
+                url: `/transactions/${id}/reconcile`,
+                method: "POST",
+                headers: { "If-Match": `"${version}"` }, // "only if it is still the one I saw"
+            }),
             invalidatesTags: (_r, _e, { id }) => [{ type: "Txn", id }],
             async onQueryStarted({ id, listArgs }, { dispatch, queryFulfilled }) {
                 // Optimistic: patch the cached list now (Immer draft), undo if the server says no.
@@ -54,15 +83,39 @@ export const txnsApi = baseApi.injectEndpoints({
         }),
 
         createTxn: b.mutation({
-            /** @param {{ counterparty: string, amountMinor: number, currency: string, bookedAt: string }} body */
-            query: (body) => ({ url: "/transactions", method: "POST", body }),
+            /** @param {{ body: { counterparty: string, amountMinor: number, currency: string, bookedAt: string }, idempotencyKey: string }} arg */
+            query: ({ body, idempotencyKey }) => ({
+                url: "/transactions",
+                method: "POST",
+                body,
+                headers: { "Idempotency-Key": idempotencyKey },
+            }),
             invalidatesTags: [{ type: "Txn", id: "LIST" }],
         }),
 
         saveNote: b.mutation({
-            /** @param {{ id: string, note: string }} arg */
-            query: ({ id, note }) => ({ url: `/transactions/${id}`, method: "PATCH", body: { note } }),
+            /** @param {{ id: string, note: string, version: number, listArgs: ReturnType<typeof txnListArgs> }} arg */
+            query: ({ id, note, version }) => ({
+                url: `/transactions/${id}`,
+                method: "PATCH",
+                body: { note },
+                headers: { "If-Match": `"${version}"` },
+            }),
             invalidatesTags: (_r, _e, { id }) => [{ type: "Txn", id }],
+            async onQueryStarted({ id, listArgs }, { dispatch, queryFulfilled }) {
+                try {
+                    // Put the saved row in the cache now, so the form doesn't show the old note until the refetch.
+                    const { data } = await queryFulfilled;
+                    dispatch(
+                        txnsApi.util.updateQueryData("getTxns", listArgs, (draft) => {
+                            const i = draft.items.findIndex((t) => t.id === id);
+                            if (i !== -1) draft.items[i] = TransactionSchema.parse(data);
+                        }),
+                    );
+                } catch {
+                    /* the component shows the error */
+                }
+            },
         }),
     }),
 });

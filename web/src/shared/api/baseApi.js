@@ -4,7 +4,11 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 // Spelled out in full because the test environment's fetch rejects relative URLs.
 export const baseApi = createApi({
     reducerPath: "api",
-    baseQuery: fetchBaseQuery({ baseUrl: new URL("/api/v1", window.location.origin).href }),
+    baseQuery: fetchBaseQuery({
+        baseUrl: new URL("/api/v1", window.location.origin).href,
+        // The default test misses "application/problem+json", so `data` would be a string, not an object.
+        isJsonContentType: (headers) => /[/+]json/.test(headers.get("content-type") ?? ""),
+    }),
     tagTypes: ["Txn"],
     endpoints: () => ({}),
 });
