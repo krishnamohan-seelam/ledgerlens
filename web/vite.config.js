@@ -13,7 +13,11 @@ export default defineConfig({
   server: {
     // Same-origin calls in dev: the browser asks :5173/api/..., Vite forwards to FastAPI.
     // 127.0.0.1, not "localhost": on Windows, localhost can resolve to ::1 while uvicorn listens on IPv4 only.
-    proxy: { "/api": "http://127.0.0.1:8000" },
+    proxy: {
+      "/api": "http://127.0.0.1:8000",
+      "/auth": { target: "http://127.0.0.1:8000" },
+    },
+
   },
   build: {
     // Maps minified code back to src/ in DevTools and error trackers. They are public: never put secrets in src.

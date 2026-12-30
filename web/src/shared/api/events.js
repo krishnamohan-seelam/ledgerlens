@@ -1,4 +1,5 @@
 // web/src/shared/api/events.js
+import { redirectToLogin } from "./auth.js";
 import { TransactionSchema } from "./schema.js";
 
 /** @typedef {{ onTxn: (txn: import("./schema.js").Transaction) => void, onReconnect: () => void }} TxnListener */
@@ -25,7 +26,10 @@ function connect() {
     es.addEventListener("error", () => {
         dropped = true;
         // The browser retries by itself, except after an error status (the Vite proxy while the API restarts).
-        if (es.readyState === EventSource.CLOSED) retry = setTimeout(connect, 5000);
+        if (es.readyState !== EventSource.CLOSED) return;
+        // EventSource hides the status code, so ask: is it the API restarting, or has the session ended?
+        fetch("/auth/me").then((res) => res.status === 401 && redirectToLogin(), () => {});
+        retry = setTimeout(connect, 5000);
     });
 }
 

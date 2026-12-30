@@ -18,6 +18,9 @@ const staleResponse = () =>
     });
 
 export const handlers = [
+    // Signed in as an analyst unless a test says otherwise.
+    http.get("*/auth/me", () =>
+        HttpResponse.json({ name: "John Doe", email: "johndoe@example.com", roles: ["analyst"] })),
     http.get("*/api/v1/transactions", ({ request }) => {
         const status = new URL(request.url).searchParams.get("status");
         const items = db.filter((t) => !status || t.status === status);

@@ -1,5 +1,6 @@
 import { Button } from "@blueprintjs/core";
 import { notify, StatusTag } from "@/shared/ui";
+import { useHasRole } from "@/features/auth/index.js";
 import { useReconcileTxnMutation, txnListArgs } from "../api.js";
 import { useTxnFilters } from "../useTxnFilters.js";
 
@@ -12,6 +13,7 @@ import { useTxnFilters } from "../useTxnFilters.js";
 export default function ReconcileButton({ txn }) {
     // Same URL filters as the list, so listArgs names the exact cache entry the table is showing.
     const filters = useTxnFilters();
+    const canReconcile = useHasRole("analyst");
     const [reconcileTxn, { isLoading }] = useReconcileTxnMutation();
 
     // web/src/features/transactions/components/ReconcileButton.jsx
@@ -31,6 +33,6 @@ export default function ReconcileButton({ txn }) {
     }
 
 
-    if (txn.status !== "pending") return <StatusTag status={txn.status} />;
+    if (txn.status !== "pending" || !canReconcile) return <StatusTag status={txn.status} />;
     return <Button intent="primary" loading={isLoading} onClick={click} text="Reconcile" />;
 }

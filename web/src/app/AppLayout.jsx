@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { Alignment, Classes, Navbar, Switch } from "@blueprintjs/core";
-import { DateRangeBadge } from "@/features/transactions/index.js";
+import { UserMenu } from "@/features/auth/index.js";
+import { DateRangeBadge }from "@/features/transactions/index.js";
 import { darkToggled, saveDark, selectDark } from "./themeSlice.js";
 
 /** @param {{ isActive: boolean }} state */
@@ -33,6 +34,8 @@ export function AppLayout() {
                     <DateRangeBadge />
                     <Navbar.Divider />
                     <Switch checked={dark} label="Dark" onChange={() => dispatch(darkToggled())} style={{ margin: 0 }} />
+                    <Navbar.Divider />
+                    <UserMenu />
                 </Navbar.Group>
             </Navbar>
             <main className="app-main">
