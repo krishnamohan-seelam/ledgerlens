@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import { RequireAuth } from "@/features/auth/index.js";
 import { AppLayout } from "./AppLayout.jsx";
 import { AppLoading } from "./AppLoading.jsx";
 import { NotFound } from "./Notfound.jsx";
@@ -7,7 +8,8 @@ import { RouteError } from "./RouteError.jsx";
 export const router = createBrowserRouter([
     {
         path: "/",
-        Component: AppLayout,
+        // Nothing inside renders until we know who is signed in.
+        element: <RequireAuth><AppLayout /></RequireAuth>,
         HydrateFallback: AppLoading,
         // Last resort: errors in AppLayout itself. This replaces the whole screen.
         errorElement: <RouteError />,
